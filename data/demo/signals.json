@@ -1,0 +1,820 @@
+[
+  {
+    "date": "2026-09-01",
+    "symbol": "000001",
+    "snapshot_id": "a9bc5638d281225bb85078ac9263aed7a74005496973d4977145dcce2029d550",
+    "model": "qwen-plus",
+    "prompt_version": "factors19-v1",
+    "signal": "涨",
+    "reason": "多周期均线呈多头排列，MACD柱为正且扩大，RSI与CCI均处强势区，量能放大，显示上涨动能充足。",
+    "factors": [
+      "ma5_ratio",
+      "ma10_ratio",
+      "ma20_ratio",
+      "macd_hist",
+      "rsi_14",
+      "cci_20",
+      "vol_ratio"
+    ],
+    "recorded_at": "2026-11-28T06:13:23+00:00"
+  },
+  {
+    "date": "2026-09-02",
+    "symbol": "000001",
+    "snapshot_id": "a9bc5638d281225bb85078ac9263aed7a74005496973d4977145dcce2029d550",
+    "model": "qwen-plus",
+    "prompt_version": "factors19-v1",
+    "signal": "涨",
+    "reason": "多周期均线呈多头排列，MACD柱为正且RSI、CCI、威廉指标均显示强势，布林带位置接近上轨，量能配合良好。",
+    "factors": [
+      "ma5_ratio",
+      "ma10_ratio",
+      "ma20_ratio",
+      "macd_hist",
+      "rsi_14",
+      "boll_pos",
+      "cci_20",
+      "willr_14",
+      "vol_ratio"
+    ],
+    "recorded_at": "2026-11-28T06:13:26+00:00"
+  },
+  {
+    "date": "2026-09-03",
+    "symbol": "000001",
+    "snapshot_id": "a9bc5638d281225bb85078ac9263aed7a74005496973d4977145dcce2029d550",
+    "model": "qwen-plus",
+    "prompt_version": "factors19-v1",
+    "signal": "涨",
+    "reason": "多周期均线呈多头排列，MACD柱为正且扩大，RSI、CCI、威廉指标均显示强势，ADX表明趋势强劲，量能平稳。",
+    "factors": [
+      "ma5_ratio",
+      "ma10_ratio",
+      "ma20_ratio",
+      "macd_hist",
+      "rsi_14",
+      "cci_20",
+      "willr_14",
+      "adx_14",
+      "vol_ratio"
+    ],
+    "recorded_at": "2026-11-28T06:13:26+00:00"
+  },
+  {
+    "date": "2026-09-04",
+    "symbol": "000001",
+    "snapshot_id": "a9bc5638d281225bb85078ac9263aed7a74005496973d4977145dcce2029d550",
+    "model": "qwen-plus",
+    "prompt_version": "factors19-v1",
+    "signal": "涨",
+    "reason": "多周期均线呈多头排列，MACD柱为正且扩大，RSI与CCI均处强势区，布林带位置高，ADX显示趋势强劲。",
+    "factors": [
+      "ma5_ratio",
+      "ma10_ratio",
+      "ma20_ratio",
+      "macd_hist",
+      "rsi_14",
+      "cci_20",
+      "boll_pos",
+      "adx_14"
+    ],
+    "recorded_at": "2026-11-28T06:13:26+00:00"
+  },
+  {
+    "date": "2026-09-07",
+    "symbol": "000001",
+    "snapshot_id": "a9bc5638d281225bb85078ac9263aed7a74005496973d4977145dcce2029d550",
+    "model": "qwen-plus",
+    "prompt_version": "factors19-v1",
+    "signal": "平",
+    "reason": "价格略低于5日均线但高于20日均线，MACD柱为正、RSI中性，布林带位置偏上，量能平稳，波动率较低。",
+    "factors": [
+      "ma5_ratio",
+      "ma20_ratio",
+      "macd_hist",
+      "rsi_14",
+      "boll_pos",
+      "vol_ratio",
+      "ret_vol_5"
+    ],
+    "recorded_at": "2026-11-28T06:13:28+00:00"
+  },
+  {
+    "date": "2026-09-08",
+    "symbol": "000001",
+    "snapshot_id": "a9bc5638d281225bb85078ac9263aed7a74005496973d4977145dcce2029d550",
+    "model": "qwen-plus",
+    "prompt_version": "factors19-v1",
+    "signal": "涨",
+    "reason": "多周期均线呈多头排列，MACD柱转正，RSI与CCI均处强势区，ADX显示趋势强劲，布林带位置偏高且宽度适中。",
+    "factors": [
+      "ma5_ratio",
+      "ma10_ratio",
+      "ma20_ratio",
+      "macd_hist",
+      "rsi_14",
+      "cci_20",
+      "adx_14",
+      "boll_pos",
+      "boll_width"
+    ],
+    "recorded_at": "2026-11-28T06:13:28+00:00"
+  },
+  {
+    "date": "2026-09-09",
+    "symbol": "000001",
+    "snapshot_id": "a9bc5638d281225bb85078ac9263aed7a74005496973d4977145dcce2029d550",
+    "model": "qwen-plus",
+    "prompt_version": "factors19-v1",
+    "signal": "平",
+    "reason": "短期均线略偏下，MACD柱为负但RSI中性，布林带位置偏上且ADX较强，量能不足，波动率低，整体多空平衡。",
+    "factors": [
+      "ma5_ratio",
+      "ma10_ratio",
+      "macd_hist",
+      "rsi_14",
+      "boll_pos",
+      "adx_14",
+      "vol_ratio",
+      "ret_vol_5"
+    ],
+    "recorded_at": "2026-11-28T06:13:28+00:00"
+  },
+  {
+    "date": "2026-09-10",
+    "symbol": "000001",
+    "snapshot_id": "a9bc5638d281225bb85078ac9263aed7a74005496973d4977145dcce2029d550",
+    "model": "qwen-plus",
+    "prompt_version": "factors19-v1",
+    "signal": "涨",
+    "reason": "20日均线偏离达2.29%，MACD柱虽负但RSI、CCI均超60，布林带位置0.74偏上，ADX强势，量比略增，趋势与动能偏多",
+    "factors": [
+      "ma20_ratio",
+      "macd_hist",
+      "rsi_14",
+      "cci_20",
+      "boll_pos",
+      "adx_14",
+      "vol_ratio"
+    ],
+    "recorded_at": "2026-11-28T06:13:31+00:00"
+  },
+  {
+    "date": "2026-09-11",
+    "symbol": "000001",
+    "snapshot_id": "a9bc5638d281225bb85078ac9263aed7a74005496973d4977145dcce2029d550",
+    "model": "qwen-plus",
+    "prompt_version": "factors19-v1",
+    "signal": "平",
+    "reason": "短期均线略偏下但20日均线已转正，MACD柱为负但RSI中性，布林带位置偏上且ADX显示趋势较强，量能平稳。",
+    "factors": [
+      "ma5_ratio",
+      "ma10_ratio",
+      "ma20_ratio",
+      "macd_hist",
+      "rsi_14",
+      "boll_pos",
+      "adx_14",
+      "vol_ratio"
+    ],
+    "recorded_at": "2026-11-28T06:13:32+00:00"
+  },
+  {
+    "date": "2026-09-14",
+    "symbol": "000001",
+    "snapshot_id": "a9bc5638d281225bb85078ac9263aed7a74005496973d4977145dcce2029d550",
+    "model": "qwen-plus",
+    "prompt_version": "factors19-v1",
+    "signal": "平",
+    "reason": "短期均线偏多但MACD柱为负，RSI中性，布林带位置偏高但宽度适中，量能与波动率均未显著放大，趋势动能不足。",
+    "factors": [
+      "ma5_ratio",
+      "ma10_ratio",
+      "ma20_ratio",
+      "macd_hist",
+      "rsi_14",
+      "boll_pos",
+      "boll_width",
+      "vol_ratio",
+      "ret_vol_5"
+    ],
+    "recorded_at": "2026-11-28T06:13:32+00:00"
+  },
+  {
+    "date": "2026-09-15",
+    "symbol": "000001",
+    "snapshot_id": "a9bc5638d281225bb85078ac9263aed7a74005496973d4977145dcce2029d550",
+    "model": "qwen-plus",
+    "prompt_version": "factors19-v1",
+    "signal": "平",
+    "reason": "短期均线略偏上但MACD柱为负，RSI与CCI中性偏强，布林带位置偏高但宽度适中，量能平稳，波动率低，无明显趋势信号。",
+    "factors": [
+      "ma5_ratio",
+      "ma10_ratio",
+      "ma20_ratio",
+      "macd_hist",
+      "rsi_14",
+      "boll_pos",
+      "boll_width",
+      "vol_ratio",
+      "ret_vol_5",
+      "cci_20"
+    ],
+    "recorded_at": "2026-11-28T06:13:33+00:00"
+  },
+  {
+    "date": "2026-09-16",
+    "symbol": "000001",
+    "snapshot_id": "a9bc5638d281225bb85078ac9263aed7a74005496973d4977145dcce2029d550",
+    "model": "qwen-plus",
+    "prompt_version": "factors19-v1",
+    "signal": "平",
+    "reason": "价格略低于短期均线但RSI中性，MACD柱负值但布林位置居中，量能温和，波动率偏低，趋势不明朗。",
+    "factors": [
+      "ma5_ratio",
+      "ma10_ratio",
+      "macd_hist",
+      "rsi_14",
+      "boll_pos",
+      "vol_ratio",
+      "ret_vol_5"
+    ],
+    "recorded_at": "2026-11-28T06:13:34+00:00"
+  },
+  {
+    "date": "2026-09-17",
+    "symbol": "000001",
+    "snapshot_id": "a9bc5638d281225bb85078ac9263aed7a74005496973d4977145dcce2029d550",
+    "model": "qwen-plus",
+    "prompt_version": "factors19-v1",
+    "signal": "平",
+    "reason": "均线偏离均负但收敛，RSI中性，MACD柱负值缩窄，布林带位置偏低但宽度收窄，量能温和，波动率低。",
+    "factors": [
+      "ma5_ratio",
+      "ma10_ratio",
+      "ma20_ratio",
+      "macd_hist",
+      "rsi_14",
+      "boll_pos",
+      "boll_width",
+      "vol_ratio",
+      "ret_vol_5"
+    ],
+    "recorded_at": "2026-11-28T06:13:35+00:00"
+  },
+  {
+    "date": "2026-09-18",
+    "symbol": "000001",
+    "snapshot_id": "a9bc5638d281225bb85078ac9263aed7a74005496973d4977145dcce2029d550",
+    "model": "qwen-plus",
+    "prompt_version": "factors19-v1",
+    "signal": "平",
+    "reason": "均线系统小幅负偏离，MACD柱为负但RSI中性，布林带位置居中且宽度适中，量能与波动率均温和，趋势动能不足。",
+    "factors": [
+      "ma5_ratio",
+      "ma10_ratio",
+      "ma20_ratio",
+      "macd_hist",
+      "rsi_14",
+      "boll_pos",
+      "boll_width",
+      "vol_ratio",
+      "ret_vol_5"
+    ],
+    "recorded_at": "2026-11-28T06:13:37+00:00"
+  },
+  {
+    "date": "2026-09-21",
+    "symbol": "000001",
+    "snapshot_id": "a9bc5638d281225bb85078ac9263aed7a74005496973d4977145dcce2029d550",
+    "model": "qwen-plus",
+    "prompt_version": "factors19-v1",
+    "signal": "平",
+    "reason": "短期均线微升但中长期仍偏弱，MACD柱为负，RSI中性，布林带位置适中，量能与波动率均平稳，趋势未显强方向。",
+    "factors": [
+      "ma5_ratio",
+      "ma10_ratio",
+      "ma20_ratio",
+      "macd_hist",
+      "rsi_14",
+      "boll_pos",
+      "vol_ratio",
+      "ret_vol_5"
+    ],
+    "recorded_at": "2026-11-28T06:13:37+00:00"
+  },
+  {
+    "date": "2026-09-22",
+    "symbol": "000001",
+    "snapshot_id": "a9bc5638d281225bb85078ac9263aed7a74005496973d4977145dcce2029d550",
+    "model": "qwen-plus",
+    "prompt_version": "factors19-v1",
+    "signal": "平",
+    "reason": "短期均线略偏上但中长期均线仍下移，MACD柱为负、RSI中性、布林带位置适中，量能与波动率均偏低，趋势未显强方向。",
+    "factors": [
+      "ma5_ratio",
+      "ma10_ratio",
+      "ma20_ratio",
+      "macd_hist",
+      "rsi_14",
+      "boll_pos",
+      "vol_ratio",
+      "ret_vol_5"
+    ],
+    "recorded_at": "2026-11-28T06:13:37+00:00"
+  },
+  {
+    "date": "2026-09-23",
+    "symbol": "000001",
+    "snapshot_id": "a9bc5638d281225bb85078ac9263aed7a74005496973d4977145dcce2029d550",
+    "model": "qwen-plus",
+    "prompt_version": "factors19-v1",
+    "signal": "平",
+    "reason": "均线系统小幅负偏离，MACD柱为负但RSI中性，布林带位置偏低但宽度收窄，量能温和，波动率低，多空力量均衡。",
+    "factors": [
+      "ma5_ratio",
+      "ma10_ratio",
+      "ma20_ratio",
+      "macd_hist",
+      "rsi_14",
+      "boll_pos",
+      "boll_width",
+      "vol_ratio",
+      "ret_vol_5"
+    ],
+    "recorded_at": "2026-11-28T06:13:40+00:00"
+  },
+  {
+    "date": "2026-09-24",
+    "symbol": "000001",
+    "snapshot_id": "a9bc5638d281225bb85078ac9263aed7a74005496973d4977145dcce2029d550",
+    "model": "qwen-plus",
+    "prompt_version": "factors19-v1",
+    "signal": "跌",
+    "reason": "短期均线持续下移，MACD柱为负且CCI、威廉指标显示超卖，量能温和但价格弱势，5日波动率低预示惯性下跌",
+    "factors": [
+      "ma5_ratio",
+      "ma10_ratio",
+      "ma20_ratio",
+      "macd_hist",
+      "cci_20",
+      "willr_14",
+      "vol_ratio",
+      "ret_vol_5"
+    ],
+    "recorded_at": "2026-11-28T06:13:40+00:00"
+  },
+  {
+    "date": "2026-09-28",
+    "symbol": "000001",
+    "snapshot_id": "a9bc5638d281225bb85078ac9263aed7a74005496973d4977145dcce2029d550",
+    "model": "qwen-plus",
+    "prompt_version": "factors19-v1",
+    "signal": "跌",
+    "reason": "多周期均线负偏离扩大，MACD柱为负且CCI深负，威廉指标超卖但量能不足，显示空头占优。",
+    "factors": [
+      "ma5_ratio",
+      "ma10_ratio",
+      "ma20_ratio",
+      "macd_hist",
+      "cci_20",
+      "willr_14",
+      "vol_ratio"
+    ],
+    "recorded_at": "2026-11-28T06:13:40+00:00"
+  },
+  {
+    "date": "2026-09-29",
+    "symbol": "000001",
+    "snapshot_id": "a9bc5638d281225bb85078ac9263aed7a74005496973d4977145dcce2029d550",
+    "model": "qwen-plus",
+    "prompt_version": "factors19-v1",
+    "signal": "平",
+    "reason": "均线系统呈空头排列但偏离度小，MACD柱为负但RSI中性，布林带位置偏低但宽度收窄，量能与波动率均温和。",
+    "factors": [
+      "ma5_ratio",
+      "ma10_ratio",
+      "ma20_ratio",
+      "macd_hist",
+      "rsi_14",
+      "boll_pos",
+      "boll_width",
+      "vol_ratio",
+      "ret_vol_5"
+    ],
+    "recorded_at": "2026-11-28T06:13:42+00:00"
+  },
+  {
+    "date": "2026-09-30",
+    "symbol": "000001",
+    "snapshot_id": "a9bc5638d281225bb85078ac9263aed7a74005496973d4977145dcce2029d550",
+    "model": "qwen-plus",
+    "prompt_version": "factors19-v1",
+    "signal": "平",
+    "reason": "价格略高于各均线但MACD柱为负，RSI中性，布林带位置偏上但宽度收窄，量能温和，波动率偏低，无明确趋势强化信号。",
+    "factors": [
+      "ma5_ratio",
+      "ma10_ratio",
+      "ma20_ratio",
+      "macd_hist",
+      "rsi_14",
+      "boll_pos",
+      "boll_width",
+      "vol_ratio",
+      "ret_vol_5"
+    ],
+    "recorded_at": "2026-11-28T06:13:43+00:00"
+  },
+  {
+    "date": "2026-10-08",
+    "symbol": "000001",
+    "snapshot_id": "a9bc5638d281225bb85078ac9263aed7a74005496973d4977145dcce2029d550",
+    "model": "qwen-plus",
+    "prompt_version": "factors19-v1",
+    "signal": "涨",
+    "reason": "多周期均线均上穿，RSI与CCI高位强势，布林带位置超上轨，量能放大，动量指标持续向好。",
+    "factors": [
+      "ma5_ratio",
+      "ma10_ratio",
+      "ma20_ratio",
+      "rsi_14",
+      "boll_pos",
+      "vol_ratio",
+      "mom_10",
+      "cci_20"
+    ],
+    "recorded_at": "2026-11-28T06:13:42+00:00"
+  },
+  {
+    "date": "2026-10-09",
+    "symbol": "000001",
+    "snapshot_id": "a9bc5638d281225bb85078ac9263aed7a74005496973d4977145dcce2029d550",
+    "model": "qwen-plus",
+    "prompt_version": "factors19-v1",
+    "signal": "平",
+    "reason": "短期均线偏多但MACD柱微正、RSI中性，布林带位置偏高但宽度适中，量能温和，波动率偏低，无明显趋势强化信号。",
+    "factors": [
+      "ma5_ratio",
+      "ma10_ratio",
+      "ma20_ratio",
+      "macd_hist",
+      "rsi_14",
+      "boll_pos",
+      "boll_width",
+      "vol_ratio",
+      "ret_vol_5"
+    ],
+    "recorded_at": "2026-11-28T06:13:45+00:00"
+  },
+  {
+    "date": "2026-10-12",
+    "symbol": "000001",
+    "snapshot_id": "a9bc5638d281225bb85078ac9263aed7a74005496973d4977145dcce2029d550",
+    "model": "qwen-plus",
+    "prompt_version": "factors19-v1",
+    "signal": "涨",
+    "reason": "多周期均线均上穿，MACD柱为正且CCI超买，布林带位置接近上轨，量能平稳，短期动量与RSI偏强",
+    "factors": [
+      "ma5_ratio",
+      "ma10_ratio",
+      "ma20_ratio",
+      "macd_hist",
+      "cci_20",
+      "boll_pos",
+      "vol_ratio",
+      "mom_10",
+      "rsi_14"
+    ],
+    "recorded_at": "2026-11-28T06:13:45+00:00"
+  },
+  {
+    "date": "2026-10-13",
+    "symbol": "000001",
+    "snapshot_id": "a9bc5638d281225bb85078ac9263aed7a74005496973d4977145dcce2029d550",
+    "model": "qwen-plus",
+    "prompt_version": "factors19-v1",
+    "signal": "平",
+    "reason": "短期均线略偏下但中长期均线偏上，MACD柱为正且RSI中性，布林带位置偏高但量能不足，波动率偏低，趋势方向不明。",
+    "factors": [
+      "ma5_ratio",
+      "ma10_ratio",
+      "ma20_ratio",
+      "macd_hist",
+      "rsi_14",
+      "boll_pos",
+      "vol_ratio",
+      "ret_vol_5"
+    ],
+    "recorded_at": "2026-11-28T06:13:45+00:00"
+  },
+  {
+    "date": "2026-10-14",
+    "symbol": "000001",
+    "snapshot_id": "a9bc5638d281225bb85078ac9263aed7a74005496973d4977145dcce2029d550",
+    "model": "qwen-plus",
+    "prompt_version": "factors19-v1",
+    "signal": "平",
+    "reason": "均线系统趋平，MACD柱负值但收敛，RSI中性，布林带位置居中且宽度适中，量能与波动率均处于常态水平。",
+    "factors": [
+      "ma5_ratio",
+      "ma10_ratio",
+      "ma20_ratio",
+      "macd_hist",
+      "rsi_14",
+      "boll_pos",
+      "boll_width",
+      "vol_ratio",
+      "ret_vol_5"
+    ],
+    "recorded_at": "2026-11-28T06:13:48+00:00"
+  },
+  {
+    "date": "2026-10-15",
+    "symbol": "000001",
+    "snapshot_id": "a9bc5638d281225bb85078ac9263aed7a74005496973d4977145dcce2029d550",
+    "model": "qwen-plus",
+    "prompt_version": "factors19-v1",
+    "signal": "平",
+    "reason": "均线系统轻微负偏离，MACD柱为负但RSI中性，布林带位置居中且宽度适中，量能略增但波动率偏低，趋势与动能均不显著。",
+    "factors": [
+      "ma5_ratio",
+      "ma10_ratio",
+      "ma20_ratio",
+      "macd_hist",
+      "rsi_14",
+      "boll_pos",
+      "boll_width",
+      "vol_ratio",
+      "ret_vol_5"
+    ],
+    "recorded_at": "2026-11-28T06:13:48+00:00"
+  },
+  {
+    "date": "2026-10-16",
+    "symbol": "000001",
+    "snapshot_id": "a9bc5638d281225bb85078ac9263aed7a74005496973d4977145dcce2029d550",
+    "model": "qwen-plus",
+    "prompt_version": "factors19-v1",
+    "signal": "平",
+    "reason": "均线系统趋平，MACD柱为负但RSI中性，布林带位置居中且宽度适中，量能与波动率均无显著突破信号。",
+    "factors": [
+      "ma5_ratio",
+      "ma10_ratio",
+      "ma20_ratio",
+      "macd_hist",
+      "rsi_14",
+      "boll_pos",
+      "boll_width",
+      "vol_ratio",
+      "ret_vol_5"
+    ],
+    "recorded_at": "2026-11-28T06:13:48+00:00"
+  },
+  {
+    "date": "2026-10-19",
+    "symbol": "000001",
+    "snapshot_id": "a9bc5638d281225bb85078ac9263aed7a74005496973d4977145dcce2029d550",
+    "model": "qwen-plus",
+    "prompt_version": "factors19-v1",
+    "signal": "涨",
+    "reason": "多周期均线均上偏，MACD柱虽负但缩量，RSI中性偏强，布林带高位且动量与OBV向上，量能温和放大。",
+    "factors": [
+      "ma5_ratio",
+      "ma10_ratio",
+      "ma20_ratio",
+      "macd_hist",
+      "rsi_14",
+      "boll_pos",
+      "mom_10",
+      "obv",
+      "vol_ratio"
+    ],
+    "recorded_at": "2026-11-28T06:13:50+00:00"
+  },
+  {
+    "date": "2026-10-20",
+    "symbol": "000001",
+    "snapshot_id": "a9bc5638d281225bb85078ac9263aed7a74005496973d4977145dcce2029d550",
+    "model": "qwen-plus",
+    "prompt_version": "factors19-v1",
+    "signal": "平",
+    "reason": "价格偏离均线较小，MACD柱为负但RSI中性，布林带位置居中且宽度适中，量能与波动率均处正常水平，无明显趋势信号。",
+    "factors": [
+      "ma5_ratio",
+      "ma10_ratio",
+      "ma20_ratio",
+      "macd_hist",
+      "rsi_14",
+      "boll_pos",
+      "boll_width",
+      "vol_ratio",
+      "ret_vol_5"
+    ],
+    "recorded_at": "2026-11-28T06:13:50+00:00"
+  },
+  {
+    "date": "2026-10-21",
+    "symbol": "000001",
+    "snapshot_id": "a9bc5638d281225bb85078ac9263aed7a74005496973d4977145dcce2029d550",
+    "model": "qwen-plus",
+    "prompt_version": "factors19-v1",
+    "signal": "平",
+    "reason": "均线系统小幅负偏离，MACD柱为负但RSI中性，布林带位置居中且宽度适中，量能与波动率偏低，趋势与动能均不显著。",
+    "factors": [
+      "ma5_ratio",
+      "ma10_ratio",
+      "ma20_ratio",
+      "macd_hist",
+      "rsi_14",
+      "boll_pos",
+      "boll_width",
+      "vol_ratio",
+      "ret_vol_5"
+    ],
+    "recorded_at": "2026-11-28T06:13:51+00:00"
+  },
+  {
+    "date": "2026-10-22",
+    "symbol": "000001",
+    "snapshot_id": "a9bc5638d281225bb85078ac9263aed7a74005496973d4977145dcce2029d550",
+    "model": "qwen-plus",
+    "prompt_version": "factors19-v1",
+    "signal": "平",
+    "reason": "均线系统小幅负偏离，MACD柱为负但RSI中性，布林带位置偏低但宽度收窄，量能略增但波动率低，多空力量均衡。",
+    "factors": [
+      "ma5_ratio",
+      "ma10_ratio",
+      "ma20_ratio",
+      "macd_hist",
+      "rsi_14",
+      "boll_pos",
+      "boll_width",
+      "vol_ratio",
+      "ret_vol_5"
+    ],
+    "recorded_at": "2026-11-28T06:13:53+00:00"
+  },
+  {
+    "date": "2026-10-23",
+    "symbol": "000001",
+    "snapshot_id": "a9bc5638d281225bb85078ac9263aed7a74005496973d4977145dcce2029d550",
+    "model": "qwen-plus",
+    "prompt_version": "factors19-v1",
+    "signal": "跌",
+    "reason": "多周期均线均负向偏离，MACD柱为负且RSI偏低，CCI与威廉指标显示超卖但动量持续下行，量能未放大难改下跌趋势。",
+    "factors": [
+      "ma5_ratio",
+      "ma10_ratio",
+      "ma20_ratio",
+      "macd_hist",
+      "rsi_14",
+      "cci_20",
+      "willr_14",
+      "mom_10",
+      "vol_ratio"
+    ],
+    "recorded_at": "2026-11-28T06:13:53+00:00"
+  },
+  {
+    "date": "2026-10-26",
+    "symbol": "000001",
+    "snapshot_id": "a9bc5638d281225bb85078ac9263aed7a74005496973d4977145dcce2029d550",
+    "model": "qwen-plus",
+    "prompt_version": "factors19-v1",
+    "signal": "平",
+    "reason": "均线系统小幅负偏离，MACD柱为负但RSI中性，布林带位置偏低但宽度收窄，量能温和，波动率低，趋势与动量偏弱但未达显著下跌阈值。",
+    "factors": [
+      "ma5_ratio",
+      "ma10_ratio",
+      "ma20_ratio",
+      "macd_hist",
+      "rsi_14",
+      "boll_pos",
+      "boll_width",
+      "vol_ratio",
+      "mom_10",
+      "ret_vol_5"
+    ],
+    "recorded_at": "2026-11-28T06:13:54+00:00"
+  },
+  {
+    "date": "2026-10-27",
+    "symbol": "000001",
+    "snapshot_id": "a9bc5638d281225bb85078ac9263aed7a74005496973d4977145dcce2029d550",
+    "model": "qwen-plus",
+    "prompt_version": "factors19-v1",
+    "signal": "平",
+    "reason": "价格略高于各均线但偏离度递减，MACD柱为负，RSI中性，布林带位置居中，量能温和，波动率偏低，趋势动能不足。",
+    "factors": [
+      "ma5_ratio",
+      "ma10_ratio",
+      "ma20_ratio",
+      "macd_hist",
+      "rsi_14",
+      "boll_pos",
+      "vol_ratio",
+      "ret_vol_5"
+    ],
+    "recorded_at": "2026-11-28T06:13:56+00:00"
+  },
+  {
+    "date": "2026-10-28",
+    "symbol": "000001",
+    "snapshot_id": "a9bc5638d281225bb85078ac9263aed7a74005496973d4977145dcce2029d550",
+    "model": "qwen-plus",
+    "prompt_version": "factors19-v1",
+    "signal": "平",
+    "reason": "均线系统呈空头排列但偏离度小，MACD柱负值收窄，RSI中性，布林带位置偏低但宽度收缩，量能略增，波动率较低。",
+    "factors": [
+      "ma5_ratio",
+      "ma10_ratio",
+      "ma20_ratio",
+      "macd_hist",
+      "rsi_14",
+      "boll_pos",
+      "boll_width",
+      "vol_ratio",
+      "ret_vol_5"
+    ],
+    "recorded_at": "2026-11-28T06:13:56+00:00"
+  },
+  {
+    "date": "2026-10-29",
+    "symbol": "000001",
+    "snapshot_id": "a9bc5638d281225bb85078ac9263aed7a74005496973d4977145dcce2029d550",
+    "model": "qwen-plus",
+    "prompt_version": "factors19-v1",
+    "signal": "涨",
+    "reason": "价格站上多条均线且MACD柱虽负但收窄，RSI中性偏强，布林带位置偏高，量能温和放大，动量指标为正。",
+    "factors": [
+      "ma5_ratio",
+      "ma10_ratio",
+      "ma20_ratio",
+      "macd_hist",
+      "rsi_14",
+      "boll_pos",
+      "vol_ratio",
+      "mom_10"
+    ],
+    "recorded_at": "2026-11-28T06:13:56+00:00"
+  },
+  {
+    "date": "2026-10-30",
+    "symbol": "000001",
+    "snapshot_id": "a9bc5638d281225bb85078ac9263aed7a74005496973d4977145dcce2029d550",
+    "model": "qwen-plus",
+    "prompt_version": "factors19-v1",
+    "signal": "涨",
+    "reason": "多周期均线偏高且MACD柱为正，RSI中性偏强，布林带位置高位，量能温和放大，动量指标向上。",
+    "factors": [
+      "ma5_ratio",
+      "ma10_ratio",
+      "ma20_ratio",
+      "macd_hist",
+      "rsi_14",
+      "boll_pos",
+      "vol_ratio",
+      "mom_10"
+    ],
+    "recorded_at": "2026-11-28T06:13:58+00:00"
+  },
+  {
+    "date": "2026-11-02",
+    "symbol": "000001",
+    "snapshot_id": "a9bc5638d281225bb85078ac9263aed7a74005496973d4977145dcce2029d550",
+    "model": "qwen-plus",
+    "prompt_version": "factors19-v1",
+    "signal": "平",
+    "reason": "短期均线略偏上但MACD柱微正、RSI中性、布林位置偏上但量比不足1，波动率低，趋势与量能不支持明显涨跌",
+    "factors": [
+      "ma5_ratio",
+      "ma10_ratio",
+      "macd_hist",
+      "rsi_14",
+      "boll_pos",
+      "vol_ratio",
+      "ret_vol_5"
+    ],
+    "recorded_at": "2026-11-28T06:13:59+00:00"
+  },
+  {
+    "date": "2026-11-03",
+    "symbol": "000001",
+    "snapshot_id": "a9bc5638d281225bb85078ac9263aed7a74005496973d4977145dcce2029d550",
+    "model": "qwen-plus",
+    "prompt_version": "factors19-v1",
+    "signal": "涨",
+    "reason": "多周期均线均上穿（ma5/10/20_ratio>0），MACD柱为正且RSI中性偏强，布林带位置高位（0.91）叠加威廉指标超买，量能温和放大，短期动能强劲。",
+    "factors": [
+      "ma5_ratio",
+      "ma10_ratio",
+      "ma20_ratio",
+      "macd_hist",
+      "rsi_14",
+      "boll_pos",
+      "willr_14",
+      "vol_ratio"
+    ],
+    "recorded_at": "2026-11-28T06:13:59+00:00"
+  }
+]
