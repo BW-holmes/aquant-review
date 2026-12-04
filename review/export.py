@@ -7,7 +7,7 @@ from pathlib import Path
 from . import service, signals
 from .market import snapshot
 from .research import backtest, evaluate
-from .settings import MODEL, PROMPT_VERSION, RUNTIME, SYMBOL
+from .settings import MODEL, RUNTIME, SYMBOL
 
 
 def write_csv(path, fields, rows):
@@ -26,14 +26,17 @@ def export(folder, fee_bps=10):
     rows, curve = evaluation["rows"], simulation["curve"]
     summary = {
         "symbol": SYMBOL, "snapshot_sha256": snapshot_id, "trading_days": len(frame), "model": MODEL,
-        "prompt_version": PROMPT_VERSION, "execution": "next_trading_open", "fee_bps_per_side": fee_bps,
+        "prompt_version": signals.prompt_version(), "execution": "next_trading_open", "fee_bps_per_side": fee_bps,
+        "predict_n_days": evaluation["predict_n_days"], "label_thresh": evaluation["label_thresh"],
         "signal_window": [rows[0]["date"], rows[-1]["date"]] if rows else [],
         "valuation_window": [curve[0]["date"], curve[-1]["date"]] if curve else [],
-        "evaluation": {key: value for key, value in evaluation.items() if key != "rows"},
+        "evaluation": {key: value for key, value in evaluation.items() if key not in ("rows", "predict_n_days", "label_thresh")},
         "backtest": simulation["summary"],
     }
     folder.mkdir(parents=True, exist_ok=True)
-    write_csv(folder / "evaluation.csv", ["date", "actual", "predicted", "five_day_return"], rows)
+    return_field = "five_day_return" if evaluation["predict_n_days"] == 5 else "future_log_return"
+    fields = ["date", "actual", "predicted", return_field]
+    write_csv(folder / "evaluation.csv", fields, ({field: row[field] for field in fields} for row in rows))
     write_csv(folder / "nav.csv", ["date", "strategy", "benchmark"], curve)
     write_csv(folder / "trades.csv", ["signal_date", "executed", "side", "price", "fee"], simulation["trades"])
     (folder / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

@@ -2,8 +2,9 @@ import os
 
 import pandas as pd
 
+from course import config
 from . import auth, knowledge, signals
-from .market import FACTORS, assessment, date_row, rounded, snapshot, windows
+from .market import FACTORS, assessment, date_row, factor_issue, rounded, snapshot, windows
 from .research import backtest, evaluate
 from .settings import LABELS, MODEL, STOCK_NAME, SYMBOL
 
@@ -20,6 +21,7 @@ def overview():
     eval_dates = [d.date().isoformat() for d in assessment(df).index]
     return {"symbol": SYMBOL, "name": STOCK_NAME, "snapshot_id": sid, "dates": dates, "eval_dates": eval_dates,
             "rows": len(dates), "model": MODEL, "configured": bool(os.getenv("DASHSCOPE_API_KEY")),
+            "predict_n_days": config.PREDICT_N_DAYS, "label_thresh": config.LABEL_THRESH,
             "factors": FACTORS, "cached_days": len(signals.recorded(sid))}
 
 
@@ -40,6 +42,7 @@ def factors(day, factor="rsi_14"):
     rolling = windows(df, day, factor)
     history = df.loc[:pd.Timestamp(day), factor].tail(60)
     return {"values": {k: rounded(row[k]) for k in FACTORS}, "windows": rolling,
+            "factor_issue": factor_issue(row, df.index.get_loc(row.trade_date) + 1),
             "history": [{"date": d.date().isoformat(), "value": rounded(v)} for d, v in history.items()]}
 
 
@@ -51,12 +54,14 @@ def signal(day, live=False, *, allow_generation=True):
 def signal_view(day):
     sid, df = snapshot()
     row = date_row(df, day)
-    pos = df.index.get_loc(row.trade_date)
-    known_on = df.index[pos + 5].date().isoformat() if pos + 5 < len(df) else None
+    known_on = row.label_known_on
     return {"record": signals.recorded(sid).get(row.trade_date.date().isoformat()),
             "values": {k: rounded(row[k]) for k in FACTORS},
+            "factor_issue": factor_issue(row, df.index.get_loc(row.trade_date) + 1),
             "actual": None if pd.isna(row.label) else LABELS[int(row.label)],
-            "future_log_return": rounded(row.future_log_ret), "known_on": known_on}
+            "future_log_return": rounded(row.future_log_ret),
+            "known_on": None if pd.isna(known_on) else known_on.date().isoformat(),
+            "predict_n_days": config.PREDICT_N_DAYS, "label_thresh": config.LABEL_THRESH}
 
 
 def assessment_result():

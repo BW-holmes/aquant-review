@@ -3,6 +3,7 @@ import os
 import secrets
 import tempfile
 import unittest
+from contextlib import ExitStack
 from pathlib import Path
 from unittest.mock import patch
 
@@ -10,6 +11,7 @@ import numpy as np
 import pandas as pd
 from fastapi.testclient import TestClient
 
+from course import config
 from course.eda_clean import deep_eda_clean
 from course.feat_base import calc_base_factors
 from review import auth, knowledge, market, research, settings, signals
@@ -19,17 +21,14 @@ from review.provider import ModelError
 
 class ReviewTests(unittest.TestCase):
     def setUp(self):
-        self.temp = tempfile.TemporaryDirectory()
-        self.addCleanup(self.temp.cleanup)
-        state = patch.object(settings, "RUNTIME", Path(self.temp.name))
-        state.start()
-        self.addCleanup(state.stop)
-        market_state = patch.object(market, "RUNTIME", Path(self.temp.name))
-        market_state.start()
-        self.addCleanup(market_state.stop)
-        self.client = TestClient(app)
-        self.client.__enter__()
-        self.addCleanup(self.client.__exit__, None, None, None)
+        fixtures = ExitStack()
+        self.addCleanup(fixtures.close)
+        runtime = Path(fixtures.enter_context(tempfile.TemporaryDirectory()))
+        fixtures.enter_context(patch.object(settings, "RUNTIME", runtime))
+        fixtures.enter_context(patch.object(market, "RUNTIME", runtime))
+        # 以下历史样本的首次响应按五日、±0.02 生成。
+        fixtures.enter_context(patch.multiple(config, PREDICT_N_DAYS=5, LABEL_THRESH=0.02))
+        self.client = fixtures.enter_context(TestClient(app))
         password = secrets.token_urlsafe(24)
         auth.create_first_admin("test-owner", password, password)
         session = self.client.post("/auth/login", json={"username": "test-owner", "password": password}).json()

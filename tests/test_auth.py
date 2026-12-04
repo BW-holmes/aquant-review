@@ -1,25 +1,25 @@
 import secrets
 import tempfile
 import unittest
+from contextlib import ExitStack
 from pathlib import Path
 from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
-from review import auth, knowledge, settings
+from course import config
+from review import auth, knowledge, market, settings
 from review.api import app, web_port
 
 
 class AccountTests(unittest.TestCase):
     def setUp(self):
-        self.temp = tempfile.TemporaryDirectory()
-        self.addCleanup(self.temp.cleanup)
-        location = patch.object(settings, "RUNTIME", Path(self.temp.name))
-        location.start()
-        self.addCleanup(location.stop)
-        self.client = TestClient(app)
-        self.client.__enter__()
-        self.addCleanup(self.client.__exit__, None, None, None)
+        fixtures = ExitStack()
+        self.addCleanup(fixtures.close)
+        runtime = Path(fixtures.enter_context(tempfile.TemporaryDirectory()))
+        fixtures.enter_context(patch.object(settings, "RUNTIME", runtime))
+        fixtures.enter_context(patch.object(market, "RUNTIME", runtime))
+        self.client = fixtures.enter_context(TestClient(app))
         self.password = secrets.token_urlsafe(24)
         self.form = {"username": "reader", "password": self.password, "confirm_password": self.password}
 
@@ -75,6 +75,7 @@ class AccountTests(unittest.TestCase):
             conn.execute("UPDATE auth_sessions SET expires_at=0 WHERE user_id=?", (uid,))
         self.assertEqual(self.client.get("/auth/me", headers=headers).status_code, 401)
 
+    @patch.multiple(config, PREDICT_N_DAYS=5, LABEL_THRESH=0.02)
     def test_viewer_can_replay_without_spending_model_calls(self):
         _, headers = self.reader()
         with patch("review.provider.generate_json", side_effect=AssertionError), patch("review.provider.get_embeddings", side_effect=AssertionError):

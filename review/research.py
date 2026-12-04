@@ -1,18 +1,23 @@
 import numpy as np
 from sklearn.metrics import accuracy_score, confusion_matrix, f1_score
 
+from course import config
 from .market import assessment, rounded
 from .settings import LABELS
 
 
 def evaluate(frame, predictions, size=40):
     dates = assessment(frame, size)
+    horizon = config.PREDICT_N_DAYS
     rows = []
     for day, row in dates.iterrows():
         date = day.date().isoformat()
         entry = predictions.get(date)
-        rows.append({"date": date, "actual": LABELS[int(row.label)], "predicted": entry["signal"] if entry else None,
-                     "five_day_return": rounded(row.future_log_ret)})
+        result = {"date": date, "actual": LABELS[int(row.label)], "predicted": entry["signal"] if entry else None,
+                  "future_log_return": rounded(row.future_log_ret)}
+        if horizon == 5:
+            result["five_day_return"] = result["future_log_return"]  # 兼容已有五日评测客户端。
+        rows.append(result)
     matched = [r for r in rows if r["predicted"] is not None]
     true = [r["actual"] for r in matched]
     pred = [r["predicted"] for r in matched]
@@ -24,7 +29,8 @@ def evaluate(frame, predictions, size=40):
                 "macro_f1": rounded(f1_score(true, labels, labels=list(LABELS), average="macro", zero_division=0))}
 
     matrix = confusion_matrix(true, pred, labels=list(LABELS)).tolist() if true else np.zeros((3, 3), dtype=int).tolist()
-    return {"total": len(rows), "valid": len(matched), "labels": LABELS, "model": scores(pred),
+    return {"predict_n_days": horizon, "label_thresh": config.LABEL_THRESH,
+            "total": len(rows), "valid": len(matched), "labels": LABELS, "model": scores(pred),
             "baseline": scores(["平"] * len(true)), "confusion": matrix, "rows": rows}
 
 

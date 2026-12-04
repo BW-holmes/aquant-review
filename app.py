@@ -129,7 +129,10 @@ def factors_page(info, day):
     a, b, c = st.columns(3)
     a.metric(names[selected], number(data["values"][selected], 4))
     b.metric("已就绪因子", f"{sum(v is not None for v in data['values'].values())} / {len(names)}")
-    c.metric("五日标签阈值", "±0.02")
+    horizon = info["predict_n_days"]
+    c.metric(f"{horizon} 日标签阈值", f"±{info['label_thresh']}")
+    if data["factor_issue"]:
+        st.info(data["factor_issue"])
     with st.container(border=True):
         st.subheader("因子走势")
         line_chart(data["history"], [("value", names[selected])], "factor_chart")
@@ -137,16 +140,17 @@ def factors_page(info, day):
     st.dataframe(pd.DataFrame(data["windows"]), hide_index=True)
     with st.expander("查看全部 19 项因子"):
         st.dataframe(pd.DataFrame([{"因子": names[k], "字段": k, "数值": v} for k, v in data["values"].items()]), hide_index=True)
-    st.caption("标签比较当日收盘与第五个后续交易日收盘的对数收益。指标预热期间显示空值。")
+    st.caption(f"标签按当日收盘到第 {horizon} 个后续交易日收盘的对数收益划分。")
 
 
 def signals_page(info, day):
     result = api("/signal", params={"day": day})
-    key = (info["snapshot_id"], info["model"], day)
+    horizon = result["predict_n_days"]
+    key = (info["snapshot_id"], info["model"], horizon, result["label_thresh"], day)
     with st.container(border=True):
         a, b = st.columns([3, 1])
-        a.subheader("五个交易日的趋势判断")
-        if b.button("现场调用模型", type="primary", disabled=not info["can_run_model"] or None in result["values"].values()):
+        a.subheader(f"未来 {horizon} 个交易日的趋势判断")
+        if b.button("现场调用模型", type="primary", disabled=not info["can_run_model"] or bool(result["factor_issue"])):
             with st.spinner("正在请求百炼"):
                 st.session_state["last_signal"] = (key, api("/signal", "POST", json={"day": day, "live": True}))
         last_key, live = st.session_state.get("last_signal", (None, None))
@@ -158,14 +162,16 @@ def signals_page(info, day):
             st.caption(f"{mode} · {record['model']} · {record['recorded_at']} · 因子 " + "、".join(record["factors"]))
             if key == last_key and record.get("existing_replay"):
                 st.caption("本次为现场复算。固定区间的评测和回测使用首次存档的同日信号。")
-        else:
-            st.info("该日尚无已保存的响应。因子齐全后可现场调用，也可选择评测区间内的日期回放。")
+        elif not result["factor_issue"]:
+            st.info("当前预测配置下，该日尚无已保存的响应。")
+        if result["factor_issue"]:
+            st.info(result["factor_issue"])
     with st.expander("模型输入与事后核对"):
         st.json(result["values"], expanded=False)
         if result["known_on"]:
-            st.write(f"实际类别为 **{result['actual']}**，五日对数收益为 {pct(result['future_log_return'])}，在 {result['known_on']} 收盘后可知。")
+            st.write(f"实际类别为 **{result['actual']}**，{horizon} 日对数收益为 {pct(result['future_log_return'])}，在 {result['known_on']} 收盘后可知。")
         else:
-            st.write("快照中尚未覆盖之后的五个交易日。")
+            st.write(f"快照中尚未覆盖之后的 {horizon} 个交易日。")
     ev = api("/evaluation")
     st.subheader("固定区间的历史评测")
     if ev["rows"]:
@@ -185,7 +191,8 @@ def signals_page(info, day):
     with st.expander("混淆矩阵与逐日结果"):
         st.caption(f"行对应实际类别，列对应预测类别。基线 Macro-F1 为 {number(ev['baseline']['macro_f1'], 3)}。")
         st.table(pd.DataFrame(ev["confusion"], index=ev["labels"], columns=ev["labels"]))
-        df = pd.DataFrame(ev["rows"]).rename(columns={"date": "日期", "actual": "实际", "predicted": "预测", "five_day_return": "五日对数收益"})
+        df = pd.DataFrame(ev["rows"], columns=["date", "actual", "predicted", "future_log_return"]).rename(
+            columns={"date": "日期", "actual": "实际", "predicted": "预测", "future_log_return": f"{ev['predict_n_days']} 日对数收益"})
         st.dataframe(df, hide_index=True)
         download(df, "历史评测.csv")
 

@@ -5,6 +5,7 @@ from functools import lru_cache
 import numpy as np
 import pandas as pd
 
+from course import config
 from course.eda_clean import deep_eda_clean
 from course.feat_base import calc_base_factors
 from course.feat_label import build_3class_label
@@ -21,10 +22,21 @@ FACTORS = {
     "amplitude": "日内振幅",
 }
 PRICE_COLS = ["open", "high", "low", "close", "volume", "amount", "turnover"]
+# 课堂 feat_base.py 中各指标最早能得到结果的交易日序号（含当天）。
+MIN_FACTOR_BARS = {
+    "ma5_ratio": 5, "ma10_ratio": 10, "ma20_ratio": 20, "macd_hist": 34,
+    "rsi_14": 15, "boll_pos": 20, "boll_width": 20, "atr_14": 15,
+    "vol_ratio": 5, "turnover": 1, "mom_10": 11, "ret_vol_5": 6, "obv": 1,
+    "cci_20": 20, "willr_14": 14, "sar_ratio": 2, "adx_14": 28,
+    "simple_ret": 2, "amplitude": 1,
+}
 
 
 def normalize_bars(frame):
     required = ["symbol", "trade_date", *PRICE_COLS]
+    missing = [column for column in required if column not in frame]
+    if missing:
+        raise ValueError("行情快照缺少必需字段：" + "、".join(missing) + "。")
     df = frame[required].copy()
     df["symbol"] = df["symbol"].astype(str).str.zfill(6)
     df["trade_date"] = pd.to_datetime(df["trade_date"], errors="raise").dt.normalize()
@@ -40,7 +52,7 @@ def normalize_bars(frame):
 
 
 @lru_cache(maxsize=3)
-def _build(contents):
+def _build_for_rules(contents, predict_n_days, label_thresh):
     bars = normalize_bars(pd.read_parquet(io.BytesIO(contents)))
     # 停牌行不参与交易日窗口。原始行情缺口保留在快照中。
     trading = bars.loc[bars.volume.gt(0)].copy()
@@ -48,9 +60,14 @@ def _build(contents):
         raise ValueError("行情不足以计算 MACD，至少需要 34 个可交易日。")
     clean = deep_eda_clean(trading)
     features = calc_base_factors(clean)
-    full = build_3class_label(features).replace([np.inf, -np.inf], np.nan)
+    full = build_3class_label(features, predict_n_days=predict_n_days, label_thresh=label_thresh)
+    full = full.replace([np.inf, -np.inf], np.nan)
     full = full.set_index("trade_date", drop=False)
     return hashlib.sha256(contents).hexdigest(), full
+
+
+def _build(contents):
+    return _build_for_rules(contents, config.PREDICT_N_DAYS, config.LABEL_THRESH)
 
 
 def snapshot():
@@ -60,11 +77,33 @@ def snapshot():
     return _build(path.read_bytes())
 
 
-def factor_input(row):
-    values = row[list(FACTORS)]
-    if values.isna().any():
-        raise ValueError("该交易日仍在指标预热期，请选择较晚的日期。")
-    return {name: float(round(value, 7)) for name, value in values.items()}
+def factor_issue(row, trading_days=None):
+    source, warming, undefined = [], [], []
+    for key, label in FACTORS.items():
+        if pd.notna(row[key]) and np.isfinite(row[key]):
+            continue
+        field = f"{label} ({key})"
+        if key == "turnover":  # 唯一直接取自行情、可为空的输入因子。
+            source.append(field)
+        elif trading_days is not None and trading_days < MIN_FACTOR_BARS[key]:
+            warming.append(field)
+        else:
+            undefined.append(field)
+    reasons = []
+    if source:
+        reasons.append("当日行情源字段缺失或无效：" + "、".join(source))
+    if warming:
+        reasons.append(f"历史数据不足（截至当日共 {trading_days} 个交易日），仍在指标预热期：" + "、".join(warming))
+    if undefined:
+        reasons.append("指标未能算出有限数值：" + "、".join(undefined))
+    return "。".join(reasons) + "。" if reasons else None
+
+
+def factor_input(row, trading_days=None):
+    issue = factor_issue(row, trading_days)
+    if issue:
+        raise ValueError(issue)
+    return {name: float(round(row[name], 7)) for name in FACTORS}
 
 
 def date_row(frame, day):
