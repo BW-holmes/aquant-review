@@ -1,0 +1,30 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: transparent; color: var(--el-text-color-primary); font: 15px/1.55 system-ui, sans-serif; }
+html.dark {
+  color-scheme: dark;
+  --el-bg-color: #152431;
+  --el-bg-color-overlay: #152431;
+  --el-fill-color-blank: #152431;
+  --el-color-primary: #59c8b2;
+}
+main { padding: 2px 2px 8px; }
+main a { color: var(--el-color-primary); }
+.rag-container > .el-card label[for="annual-question"] { display: block; }
+nav { display: flex; gap: 1rem; margin: 0 0 12px; }
+nav a { color: var(--el-text-color-regular); text-decoration: none; padding: 4px 2px; }
+nav a.router-link-active { color: var(--el-color-primary); border-bottom: 2px solid currentColor; }
+.login-card, .register-card { width: 100%; }
+h2 { margin: 0 0 18px; font-size: 1.2rem; }
+.el-alert { margin-bottom: 10px; }
+.el-form-item:last-child { margin-bottom: 0; }
+.el-button--primary:not(.is-link):not(.is-plain) { color: #10252a; }
+.answer-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.rag-container .el-radio-group, .rag-container .el-checkbox { margin-bottom: 8px; }
+.rag-container .el-textarea { margin: 4px 0 8px; }
+.rag-container small { display: block; color: var(--el-text-color-regular); margin: 5px 0; }
+.answer-block { margin: 1rem 0 0; }
+.upload-area { margin: 9px 0; }
+.upload-area .el-button { margin: 3px; }
+.upload-fields { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.upload-fields input { font: inherit; }
+summary { cursor: pointer; font-weight: 600; }

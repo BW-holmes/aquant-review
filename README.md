@@ -18,7 +18,7 @@ py -3.10 -m venv .venv
 
 打开 [本机复盘台](http://127.0.0.1:8501)。后端同时提供 [FastAPI 交互文档](http://127.0.0.1:8000/docs)。在启动终端按 Ctrl+C 可关闭两个服务。端口已占用时可运行 `python run.py --port 8502 --api-port 8001`。下文的 `python` 均指项目虚拟环境的解释器。macOS / Linux 的虚拟环境解释器路径为 `.venv/bin/python`。
 
-打开首页选择「注册」，设置用户名和密码，再选择「登录」。新账号为观察员，可直接回放 205 个交易日的行情、40 条真实模型信号和两个年报示例。已有项目更新后，也要在原虚拟环境中再执行上面的依赖安装命令。首次启动会在原 SQLite 数据库中新建账号表和会话表。
+打开首页选择「注册」，设置用户名和密码。注册成功会回到课堂 Vue 登录页，用刚注册的账号进入复盘台。新账号为观察员，可直接回放 205 个交易日的行情、40 条真实模型信号和两个年报示例。已有项目更新后，也要在原虚拟环境中再执行上面的依赖安装命令。首次启动会在原 SQLite 数据库中新建账号表和会话表。
 
 研究员和管理员现场生成信号、提新问题或上传材料时需要百炼 API 和网络。首次配置时复制模板，在本机 `.env` 的 `DASHSCOPE_API_KEY` 一栏填入自己的密钥，再重启服务。已有 `.env` 的电脑直接编辑该文件。
 
@@ -62,15 +62,17 @@ Copy-Item .env.example .env
 
 ## 课堂代码怎样接入
 
-`course/` 中的行情、清洗和因子脚本取自课堂工程 `aquant-rag`，问答分块与检索函数取自 `vue-fast-pro/rag_backend/main.py`。这两部分已经随仓库一起打包，运行系统只需克隆本仓库。
+`course/` 中的行情、清洗和因子脚本取自课堂工程 `aquant-rag`，问答分块与检索函数取自 `vue-fast-pro/rag_backend/main.py`。网页使用课堂的三个 Vue 组件。首页加载 [Login.vue](vue-by-vite/src/views/Login.vue) 和 [Register.vue](vue-by-vite/src/views/Register.vue)，工作区的「年报问答」加载 [RagChat.vue](vue-by-vite/src/views/RagChat.vue)。行情、因子、信号和回测图表由 Streamlit 与 pyecharts 展示。
+
+仓库已包含构建好的网页。组员用上面的 Python 命令即可启动。修改 Vue 源码时，在 `vue-by-vite` 目录执行 `npm ci` 和 `npm run build`，把源码和更新后的 `dist/` 一同提交。
 
 | 实践内容 | 仓库代码 | 复用与修改 |
 | --- | --- | --- |
-| 注册、登录与权限 | [账号与会话](review/auth.py)、[身份及权限依赖](review/auth_api.py) | 从课堂 register-demo 和 vue-fast-pro 的后端沿用注册表单、两次密码校验、SQLite 参数化查询、密码哈希和验证。扩展随机会话、三种角色及后端鉴权，交互接入现有 Streamlit 页面。 |
+| 注册、登录与权限 | [注册页](vue-by-vite/src/views/Register.vue)、[登录页](vue-by-vite/src/views/Login.vue)、[账号与会话](review/auth.py) | 直接改编 register-demo 的注册组件和 vue-fast-pro 的登录组件，保留 Element Plus 表单、两次密码校验、Axios 提交。后端复用课堂的 SQLite 查询与密码哈希，增加会话和三种角色。 |
 | 行情与清洗 | [akshare_base.py](course/akshare_base.py)、[eda_clean.py](course/eda_clean.py)、[refresh.py](review/refresh.py) | 沿用 AKShare 日线采集、字段清洗和收益计算，统一日期、手和元，增加 BaoStock 备用源及快照校验。 |
 | 因子与标签 | [feat_base.py](course/feat_base.py)、[feat_slide.py](course/feat_slide.py)、[feat_label.py](course/feat_label.py) | 沿用 TA-Lib 19 项指标、滑窗统计及五日对数收益三分类。滚动统计增加按所选因子计算的入口。 |
 | 模型信号 | [provider.py](review/provider.py)、[signals.py](review/signals.py)、[evaluate.py](review/evaluate.py) | 原方案的本地 LightGBM 环节按项目约定改为直接调用模型 API。请求仅传当日因子值及名称释义，首次有效响应入库。 |
-| 年报问答 | [rag.py](course/rag.py)、[knowledge.py](review/knowledge.py) | 复用课堂 RAG 的文本切分、向量表示和余弦 Top-K 检索，按 PDF 页切分，加入披露日过滤、引用校验、可恢复入库。 |
+| 年报问答 | [课堂问答页](vue-by-vite/src/views/RagChat.vue)、[rag.py](course/rag.py)、[knowledge.py](review/knowledge.py) | 复用 vue-fast-pro 的手动上传、提问和答案组件及后端分块、向量和余弦检索。在请求中补入研究日期与会话，回答可按引用页码打开原文。 |
 | 研究界面与工具 | [app.py](app.py)、[api.py](review/api.py)、[research.py](review/research.py)、[mcp_server.py](review/mcp_server.py) | 组装 Streamlit、pyecharts、FastAPI 和 FastMCP，网页、HTTP 和 MCP 共用同一套行情、信号和回测逻辑。 |
 
 ## 如何解释实验结果

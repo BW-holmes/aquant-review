@@ -9,3 +9,4 @@
 *.pptx binary
 *.docx binary
 *.png binary
+vue-by-vite/dist/** text eol=lf linguist-generated=true

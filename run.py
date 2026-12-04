@@ -30,7 +30,7 @@ def main():
     for port in (args.api_port, args.port):
         free_port(port)
     api_url = f"http://127.0.0.1:{args.api_port}"
-    env = {**os.environ, "AQUANT_API_URL": api_url, "PYTHONUNBUFFERED": "1"}
+    env = {**os.environ, "AQUANT_API_URL": api_url, "AQUANT_WEB_PORT": str(args.port), "PYTHONUNBUFFERED": "1"}
     processes = []
     try:
         backend = subprocess.Popen([sys.executable, "-m", "uvicorn", "review.api:app", "--host", "127.0.0.1",

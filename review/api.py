@@ -1,7 +1,9 @@
 from contextlib import asynccontextmanager
 from datetime import date
+import os
 
 from fastapi import APIRouter, Depends, FastAPI, File, Form, HTTPException, Query, Request, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse, Response
 from pydantic import BaseModel, Field
 
@@ -17,6 +19,13 @@ async def lifespan(app):
 
 
 app = FastAPI(title="A 股历史信号复盘与年报问答", version="1.1", lifespan=lifespan)
+web_port = os.getenv("AQUANT_WEB_PORT", "8501")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[f"http://127.0.0.1:{web_port}", f"http://localhost:{web_port}"],
+    allow_methods=["GET", "POST"],
+    allow_headers=["Authorization", "Content-Type"],
+)
 app.include_router(auth_api.router)
 research_routes = APIRouter(dependencies=[Depends(auth_api.current_user)])
 

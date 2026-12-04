@@ -1,15 +1,18 @@
-from datetime import date
+from uuid import uuid4
 
 import httpx
 import pandas as pd
 import streamlit as st
+from streamlit.components.v1 import declare_component
 
 from review.auth import ROLE_NAMES, can_research
 from review.charts import candlesticks, line_chart
 from review.knowledge import FAQ
-from review.settings import API_URL
+from review.settings import API_URL, ROOT
 
 st.set_page_config(page_title="A 股复盘台", page_icon="📈", layout="wide")
+
+course_page = declare_component("course_pages", path=str(ROOT / "vue-by-vite" / "dist"))
 
 
 class ApiError(Exception):
@@ -46,24 +49,13 @@ def login_page():
         notice = st.session_state.pop("auth_notice", None)
         if notice:
             st.info(notice)
-        action = st.radio("账号操作", ["登录", "注册"], horizontal=True)
-        with st.form("credentials", clear_on_submit=True):
-            username = st.text_input("用户名", max_chars=32)
-            password = st.text_input("密码", type="password", max_chars=128)
-            if action == "注册":
-                confirm = st.text_input("确认密码", type="password", max_chars=128)
-                st.caption("密码至少 8 位。新用户以观察员身份加入，可以查看投研数据和已有问答。")
-            submit = st.form_submit_button(action, type="primary")
-        if submit:
-            fields = {"username": username, "password": password}
-            if action == "注册":
-                api("/auth/register", "POST", json={**fields, "confirm_password": confirm})
-                st.success("注册成功，请选择上方的「登录」。")
-            else:
-                session = api("/auth/login", "POST", json=fields)
-                st.session_state.clear()
-                st.session_state["access_token"] = session["access_token"]
-                st.rerun()
+        if "auth_form_id" not in st.session_state:
+            st.session_state["auth_form_id"] = uuid4().hex
+        event = course_page(screen="auth", api_url=API_URL, key=st.session_state["auth_form_id"])
+        if event and event.get("event") == "login" and event.get("token"):
+            st.session_state.clear()
+            st.session_state["access_token"] = event["token"]
+            st.rerun()
 
 
 def accounts_page():
@@ -229,54 +221,20 @@ def backtest_page(day):
 def annual_page(info, day):
     available = api("/documents", params={"as_of": day})
     st.caption(f"查询范围为 {day} 当日及以前披露的 {len(available)} 份材料。")
-    preset = st.radio("示例问题", FAQ, horizontal=True,
-                      format_func=lambda q: "核对 2024 年已披露数值" if q == FAQ[0] else "询问 2026 年实际值",
-                      on_change=st.session_state.pop, args=("last_answer", None))
-    with st.form("ask_report"):
-        question = st.text_area("向年报提问", value=preset, key=f"annual_question_{FAQ.index(preset)}",
-                                height=75, max_chars=1600)
-        live = st.checkbox("重新现场调用", disabled=not info["can_run_model"])
-        if not info["may_research"]:
-            st.caption("观察员可回放已保存的回答。新问题和现场调用由研究员或管理员执行。")
-        submit = st.form_submit_button("查询年报", type="primary")
-    if submit and question.strip():
-        with st.spinner("正在检索来源"):
-            record = api("/ask", "POST", json={"question": question, "as_of": day, "live": live})
-            st.session_state["last_answer"] = (day, record)
     last_day, record = st.session_state.get("last_answer", (None, None))
-    if last_day == day and record:
-        with st.container(border=True):
-            st.subheader("回答")
-            st.write(record.get("question", question))
-            st.write(record["answer"])
-            mode = {"live": "现场调用", "replay": "已保存的 API 回放", "no_documents": "该日没有已披露文档"}[record["mode"]]
-            st.caption(f"{mode}　{record.get('recorded_at') or ''}")
-            for index, hit in enumerate(record["source_list"]):
-                st.write(hit["chunk_text"])
-                document_source(f"{hit['filename']} · 第 {hit['page']} 页", hit["source_url"], hit["doc_id"],
-                                hit["filename"], f"hit_{index}_{hit['doc_id']}", hit["page"])
+    event = course_page(
+        screen="annual", api_url=API_URL, access_token=st.session_state["access_token"],
+        day=day, faq=list(FAQ), may_research=info["may_research"], configured=info["configured"],
+        can_run_model=info["can_run_model"], previous=record if last_day == day else None, key=f"annual_{day}",
+    )
+    if event and event.get("event") == "expired":
+        api("/auth/me")
+    if event and event.get("event") == "report" and event.get("day") == day:
+        st.session_state["last_answer"] = (day, event.get("record"))
     with st.expander("已披露的材料"):
         for doc in available:
             document_source(doc["title"], doc["url"], doc["id"], doc["title"], f"doc_{doc['id']}")
             st.caption(f"披露日 {doc['published']}　索引片段 {doc['chunks']}")
-    if not info["may_research"]:
-        return
-    with st.expander("上传研究材料"):
-        with st.form("upload_report"):
-            file = st.file_uploader("PDF 或 UTF-8 TXT · 16 MB 以内", type=["pdf", "txt"])
-            released = st.date_input("材料披露日期", value=date.fromisoformat(day))
-            interval = st.checkbox("仅索引指定 PDF 页")
-            a, b = st.columns(2)
-            start = a.number_input("起始页", min_value=1, value=1)
-            end = b.number_input("截止页", min_value=1, value=1)
-            send = st.form_submit_button("上传并调用向量 API", disabled=not info["configured"])
-        if send and file is not None:
-            fields = {"published": released.isoformat()}
-            if interval:
-                fields.update(first_page=str(start), last_page=str(end))
-            answer = api("/upload", "POST", data=fields, files={"file": (file.name, file.getvalue(), file.type)})
-            st.session_state.pop("last_answer", None)
-            st.success(f"已索引 {answer['chunk_count']} 个片段。")
 
 
 def main():

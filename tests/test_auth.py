@@ -7,7 +7,7 @@ from unittest.mock import patch
 from fastapi.testclient import TestClient
 
 from review import auth, knowledge, settings
-from review.api import app
+from review.api import app, web_port
 
 
 class AccountTests(unittest.TestCase):
@@ -39,6 +39,17 @@ class AccountTests(unittest.TestCase):
 
     def role(self, headers, target, role):
         return self.client.patch(f"/admin/users/{target}/role", headers=headers, json={"role": role})
+
+    def test_classroom_vue_can_submit_authenticated_requests_from_the_review_page(self):
+        headers = {"Access-Control-Request-Method": "POST",
+                   "Access-Control-Request-Headers": "authorization,content-type"}
+        for host in ("localhost", "127.0.0.1"):
+            origin = f"http://{host}:{web_port}"
+            response = self.client.options("/ask", headers={**headers, "Origin": origin})
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.headers["access-control-allow-origin"], origin)
+        response = self.client.options("/ask", headers={**headers, "Origin": "https://example.org"})
+        self.assertNotIn("access-control-allow-origin", response.headers)
 
     def test_public_registration_password_storage_and_session_lifecycle(self):
         self.assertEqual(self.client.get("/health").status_code, 200)
