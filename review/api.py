@@ -1,11 +1,11 @@
 from contextlib import asynccontextmanager
 from datetime import date
 
-from fastapi import FastAPI, File, Form, HTTPException, Query, Request, UploadFile
+from fastapi import APIRouter, Depends, FastAPI, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.responses import JSONResponse, RedirectResponse, Response
 from pydantic import BaseModel, Field
 
-from . import knowledge, service
+from . import auth, auth_api, knowledge, service
 from .provider import ModelError
 from .settings import database
 
@@ -16,7 +16,15 @@ async def lifespan(app):
     yield
 
 
-app = FastAPI(title="A 股历史信号复盘与年报问答", version="1.0", lifespan=lifespan)
+app = FastAPI(title="A 股历史信号复盘与年报问答", version="1.1", lifespan=lifespan)
+app.include_router(auth_api.router)
+research_routes = APIRouter(dependencies=[Depends(auth_api.current_user)])
+
+
+@app.exception_handler(auth.AuthError)
+async def access_error(request: Request, exc: auth.AuthError):
+    headers = {"WWW-Authenticate": "Bearer"} if exc.status == 401 else {}
+    return JSONResponse(status_code=exc.status, content={"detail": str(exc)}, headers=headers)
 
 
 @app.exception_handler(ModelError)
@@ -42,50 +50,50 @@ class AskRequest(BaseModel):
 
 @app.get("/health")
 def health():
-    return {"service": "aquant-review", "version": "1.0"}
+    return {"service": "aquant-review", "version": app.version}
 
 
-@app.get("/snapshot")
+@research_routes.get("/snapshot")
 def snapshot():
     return service.overview()
 
 
-@app.get("/market")
+@research_routes.get("/market")
 def market(day: date):
     return service.market_history(day.isoformat())
 
 
-@app.get("/factors")
+@research_routes.get("/factors")
 def factors(day: date, factor: str = "rsi_14"):
     return service.factors(day.isoformat(), factor)
 
 
-@app.get("/signal")
+@research_routes.get("/signal")
 def get_signal(day: date):
     return service.signal_view(day.isoformat())
 
 
-@app.post("/signal")
-def predict(req: SignalRequest):
-    return service.signal(req.day.isoformat(), req.live)
+@research_routes.post("/signal")
+def predict(req: SignalRequest, user: dict = Depends(auth_api.current_user)):
+    return service.signal(req.day.isoformat(), req.live, allow_generation=auth.can_research(user))
 
 
-@app.get("/evaluation")
+@research_routes.get("/evaluation")
 def evaluation():
     return service.assessment_result()
 
 
-@app.get("/backtest")
+@research_routes.get("/backtest")
 def run_backtest(fee_bps: float = Query(10, ge=0, le=100)):
     return service.simulation(fee_bps)
 
 
-@app.get("/documents")
+@research_routes.get("/documents")
 def documents(as_of: date):
     return knowledge.documents(as_of.isoformat())
 
 
-@app.get("/documents/{doc_id}/original")
+@research_routes.get("/documents/{doc_id}/original")
 def original(doc_id: str):
     with database() as conn:
         doc = conn.execute("SELECT ext,url,original FROM doc_info WHERE id=?", (doc_id,)).fetchone()
@@ -96,7 +104,7 @@ def original(doc_id: str):
     return Response(doc["original"], media_type="application/pdf" if doc["ext"] == ".pdf" else "text/plain")
 
 
-@app.post("/upload")
+@research_routes.post("/upload", dependencies=[Depends(auth_api.researcher)])
 def upload(file: UploadFile = File(...), published: date = Form(...),
            first_page: int = Form(1, ge=1), last_page: int | None = Form(None, ge=1)):
     limit = 16 * 1024 * 1024
@@ -106,6 +114,9 @@ def upload(file: UploadFile = File(...), published: date = Form(...),
     return knowledge.ingest(file.filename or "", data, published.isoformat(), first_page, last_page)
 
 
-@app.post("/ask")
-def ask(req: AskRequest):
-    return knowledge.ask(req.question, req.as_of.isoformat(), req.live)
+@research_routes.post("/ask")
+def ask(req: AskRequest, user: dict = Depends(auth_api.current_user)):
+    return knowledge.ask(req.question, req.as_of.isoformat(), req.live, allow_generation=auth.can_research(user))
+
+
+app.include_router(research_routes)

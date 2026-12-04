@@ -18,7 +18,9 @@ py -3.10 -m venv .venv
 
 打开 [本机复盘台](http://127.0.0.1:8501)。后端同时提供 [FastAPI 交互文档](http://127.0.0.1:8000/docs)。在启动终端按 Ctrl+C 可关闭两个服务。端口已占用时可运行 `python run.py --port 8502 --api-port 8001`。下文的 `python` 均指项目虚拟环境的解释器。macOS / Linux 的虚拟环境解释器路径为 `.venv/bin/python`。
 
-首次启动即可演示仓库内的 205 条课堂行情、40 条真实模型信号和两条年报问题。生成新信号、提新问题或为上传的材料生成向量时，需要百炼 API 和网络。复制配置模板，在本机 `.env` 的 `DASHSCOPE_API_KEY` 一栏填入自己的密钥，重启服务即可。
+打开首页选择「注册」，设置用户名和密码，再选择「登录」。新账号为观察员，可直接回放 205 个交易日的行情、40 条真实模型信号和两个年报示例。已有项目更新后，也要在原虚拟环境中再执行上面的依赖安装命令。首次启动会在原 SQLite 数据库中新建账号表和会话表。
+
+研究员和管理员现场生成信号、提新问题或上传材料时需要百炼 API 和网络。首次配置时复制模板，在本机 `.env` 的 `DASHSCOPE_API_KEY` 一栏填入自己的密钥，再重启服务。已有 `.env` 的电脑直接编辑该文件。
 
 ```powershell
 Copy-Item .env.example .env
@@ -26,15 +28,35 @@ Copy-Item .env.example .env
 
 行情信号和年报答案直接调用 `qwen-plus`，检索向量直接调用 `text-embedding-v3`。API 调用在 Python 后端完成。区域端点可用 `DASHSCOPE_NATIVE_BASE_URL` 配置。更改模型会切换到独立的结果缓存。 [阿里云百炼 API 文档](https://help.aliyun.com/zh/model-studio/qwen-api-via-dashscope)
 
+## 登录、角色与管理员
+
+演示电脑的负责人在项目文件夹的 PowerShell 中初始化首位管理员。使用一个尚未注册的用户名，按提示输入两次自选密码。每个运行目录只需初始化一次。
+
+```powershell
+.\.venv\Scripts\python.exe -m review.auth init-admin teamadmin
+```
+
+组员先在同一实例注册。管理员登录后打开「账号管理」，选择账号及目标角色并保存。角色变化会注销该账号现有的所有会话，用户重新登录后获得新权限。系统始终保留至少一名管理员。组员分别在自己的电脑启动时，各自维护本机的账号库。
+
+| 操作 | 观察员 | 研究员 | 管理员 |
+| --- | --- | --- | --- |
+| 浏览行情与因子、回放信号与已存问答、调整回测费率、读取共享材料 | 可用 | 可用 | 可用 |
+| 生成新信号或新回答、重新调用模型、上传文档并生成向量 | 需提权 | 可用 | 可用 |
+| 查看账户列表、分配角色 | 需提权 | 需提权 | 可用 |
+
+账号密码使用课堂 `pwdlib` 的 Argon2id 哈希保存。登录返回有效期 8 小时的随机会话令牌，数据库只保存令牌摘要。网页将令牌保存在当前 Streamlit 会话中，退出后该令牌立即失效。后台逐次核对会话和角色。所有登录用户共享这个实例的研究材料。信号或问答的缓存未命中时，观察员请求会在调用模型前返回 403。
+
+直接使用 FastAPI 时，通过 `POST /auth/login` 获取 `access_token`，在交互文档的 **Authorize** 中填入该值。业务接口使用 `Authorization: Bearer <token>`。账号注册、登录和健康检查可匿名访问。账号数据库和密钥保存在运行者的电脑上。
+
 ## 八分钟答辩演示
 
 | 成员 | 打开的页面 | 现场完成的操作 |
 | --- | --- | --- |
-| 1　行情与采集 | 行情总览 | 将研究日期调到 2026-09-01，读出当日行情，说明日期排序、停牌和成交量单位。 |
-| 2　因子与标签 | 因子分析 | 选择 RSI，检查 5、10、20 日窗口，解释为什么最后五个交易日暂时无法打标签。 |
-| 3　模型与评测 | 模型信号 | 回看 9 月 1 日判“涨”的依据和后来实际为“平”的标签，展开 40 天评测和混淆矩阵。 |
-| 4　交易与回测 | 策略回测 | 找到 9 月 2 日的首笔买入，调整单边费率，对照策略净值与买入持有。 |
-| 5　年报与集成 | 年报问答 | 查询 2024 年末不良贷款率，打开第 22 页，再切换到询问 2026 年实际值的示例。 |
+| A　组长、行情与注册 | 登录、行情总览 | 展示新用户的观察员身份，选 2026-09-01，核对收盘 11.67 元和行情快照。 |
+| B　因子、标签与登录 | 因子分析 | 查看 RSI 及五日标签，解释会话签发、到期和退出。 |
+| C　模型与调用权限 | 模型信号 | 对照观察员与研究员的调用权限，展示 18/40 和 27/40。 |
+| D　回测与 MCP | 策略回测 | 核对首笔成交、费用和买入持有对照，说明工具调用如何验证会话。 |
+| E　年报与角色管理 | 年报问答、账号管理 | 回放两道年报问题，核对原文第 22 页，演示授予或收回研究权限。 |
 
 答辩包包含[可编辑的演示稿](docs/项目答辩.pptx)、[实践报告](docs/项目实践报告.docx)、[五人分工、讲稿和日志模板](docs/五人答辩与日志.md)以及[可用表格软件打开的实验结果](docs/results)。五周排期保存在[立项时的五人项目计划](docs/五人项目计划.docx)。各成员可在日志里记录自己实际完成的工作。
 
@@ -44,6 +66,7 @@ Copy-Item .env.example .env
 
 | 实践内容 | 仓库代码 | 复用与修改 |
 | --- | --- | --- |
+| 注册、登录与权限 | [账号与会话](review/auth.py)、[身份及权限依赖](review/auth_api.py) | 从课堂 register-demo 和 vue-fast-pro 的后端沿用注册表单、两次密码校验、SQLite 参数化查询、密码哈希和验证。扩展随机会话、三种角色及后端鉴权，交互接入现有 Streamlit 页面。 |
 | 行情与清洗 | [akshare_base.py](course/akshare_base.py)、[eda_clean.py](course/eda_clean.py)、[refresh.py](review/refresh.py) | 沿用 AKShare 日线采集、字段清洗和收益计算，统一日期、手和元，增加 BaoStock 备用源及快照校验。 |
 | 因子与标签 | [feat_base.py](course/feat_base.py)、[feat_slide.py](course/feat_slide.py)、[feat_label.py](course/feat_label.py) | 沿用 TA-Lib 19 项指标、滑窗统计及五日对数收益三分类。滚动统计增加按所选因子计算的入口。 |
 | 模型信号 | [provider.py](review/provider.py)、[signals.py](review/signals.py)、[evaluate.py](review/evaluate.py) | 原方案的本地 LightGBM 环节按项目约定改为直接调用模型 API。请求仅传当日因子值及名称释义，首次有效响应入库。 |
@@ -90,4 +113,11 @@ python -m review.export .runtime/experiment/results
 
 `--fill` 会向 API 请求该模型和快照下缺失的日期，最多 40 天，可中断续跑。直接关闭这个终端并在新终端启动，就会回到默认运行目录。`data/demo/` 内的信号和两个问答来自实际 API 响应，附有模型名和记录时间。
 
-FastMCP 采用 stdio。在仓库根目录用项目虚拟环境执行 `python -m review.mcp_server`，或将该解释器、参数和项目工作目录填入 MCP 客户端。七个工具为 `get_snapshot`、`get_quote`、`get_factors`、`get_signal`、`get_evaluation`、`run_backtest`、`ask_report`。例如向 `get_quote` 传入 `{"day":"2026-09-01"}` 可查当天行情。
+FastMCP 采用 stdio，使用和网页相同的本机账号库。用自己的注册用户名替换下例的 `reader`。在本机终端输入隐藏的密码，令牌通过环境变量交给 MCP 进程。使用独立 MCP 客户端时，配置相同的工作目录、运行目录和 `AQUANT_MCP_TOKEN`。到期或改权后重新签发。
+
+```powershell
+$env:AQUANT_MCP_TOKEN = .\.venv\Scripts\python.exe -m review.auth mcp-token reader
+.\.venv\Scripts\python.exe -m review.mcp_server
+```
+
+七个工具为 `get_snapshot`、`get_quote`、`get_factors`、`get_signal`、`get_evaluation`、`run_backtest`、`ask_report`。每次调用都会验证会话。例如向 `get_quote` 传入 `{"day":"2026-09-01"}` 可查当天行情。直接操作本机数据库或运行维护脚本属于操作系统用户权限范围。

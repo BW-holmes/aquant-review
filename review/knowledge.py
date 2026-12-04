@@ -4,7 +4,7 @@ from datetime import date
 from pathlib import PureWindowsPath
 
 from course.rag import load_document, search_topk, split_with_line_priority, vec2str
-from . import provider
+from . import auth, provider
 from .settings import DATA, EMBEDDING_MODEL, MODEL, SYMBOL, database, utc_now
 
 EMPTY = "材料中未找到依据。"
@@ -105,10 +105,12 @@ def ingest(filename, content, published, first_page=1, last_page=None):
     return {"doc_id": doc_id, "chunk_count": existing, "title": name}
 
 
-def ask(question, as_of, live=False):
+def ask(question, as_of, live=False, *, allow_generation=True):
     question = question.strip()
     if not question:
         raise ValueError("请输入问题。")
+    if live:
+        auth.require_research(allow_generation)
     docs = documents(as_of)
     if not docs:
         return {"answer": EMPTY, "source_list": [], "mode": "no_documents", "recorded_at": None}
@@ -119,6 +121,7 @@ def ask(question, as_of, live=False):
             item = conn.execute("SELECT result FROM answer WHERE cache_key=?", (key,)).fetchone()
         if item:
             return {**json.loads(item["result"]), "mode": "replay"}
+    auth.require_research(allow_generation)
     for doc in docs:
         index_pending(doc["id"])
     query = provider.get_embeddings([question], "query")[0]

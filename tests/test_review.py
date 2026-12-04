@@ -1,5 +1,6 @@
 import json
 import os
+import secrets
 import tempfile
 import unittest
 from pathlib import Path
@@ -11,7 +12,7 @@ from fastapi.testclient import TestClient
 
 from course.eda_clean import deep_eda_clean
 from course.feat_base import calc_base_factors
-from review import knowledge, market, research, settings, signals
+from review import auth, knowledge, market, research, settings, signals
 from review.api import app
 from review.provider import ModelError
 
@@ -29,6 +30,10 @@ class ReviewTests(unittest.TestCase):
         self.client = TestClient(app)
         self.client.__enter__()
         self.addCleanup(self.client.__exit__, None, None, None)
+        password = secrets.token_urlsafe(24)
+        auth.create_first_admin("test-owner", password, password)
+        session = self.client.post("/auth/login", json={"username": "test-owner", "password": password}).json()
+        self.client.headers["Authorization"] = "Bearer " + session["access_token"]
         self.sid, self.frame = market.snapshot()
         self.dates = [d.date().isoformat() for d in market.assessment(self.frame).index]
 

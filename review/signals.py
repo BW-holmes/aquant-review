@@ -1,6 +1,6 @@
 import json
 
-from . import provider
+from . import auth, provider
 from .market import FACTORS, date_row, factor_input
 from .settings import DATA, LABELS, MODEL, PROMPT_VERSION, SYMBOL, database, utc_now
 
@@ -35,13 +35,16 @@ def recorded(snapshot_id):
     return {r["day"]: json.loads(r["result"]) for r in rows}
 
 
-def predict(snapshot_id, frame, day, live=False):
+def predict(snapshot_id, frame, day, live=False, *, allow_generation=True):
+    if live:
+        auth.require_research(allow_generation)
     row = date_row(frame, day)
     day = row.trade_date.date().isoformat()
     values = factor_input(row)
     previous = recorded(snapshot_id).get(day)
     if previous and not live:
         return {**previous, "mode": "replay"}
+    auth.require_research(allow_generation)
     # 日期、股票代码、事后收益和标签均不进入提示词。
     result = provider.generate_json(SYSTEM, json.dumps(
         {"definitions": FACTORS, "values": values}, ensure_ascii=False, allow_nan=False))

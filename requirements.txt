@@ -11,6 +11,7 @@ fastapi>=0.115,<1
 uvicorn>=0.30,<1
 python-multipart>=0.0.18,<1
 python-dotenv>=1,<2
+pwdlib[argon2]>=0.2,<1
 dashscope>=1.24,<3
 langchain-text-splitters>=0.3,<2
 pypdf>=5,<8

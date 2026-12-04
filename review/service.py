@@ -2,13 +2,14 @@ import os
 
 import pandas as pd
 
-from . import knowledge, signals
+from . import auth, knowledge, signals
 from .market import FACTORS, assessment, date_row, rounded, snapshot, windows
 from .research import backtest, evaluate
 from .settings import LABELS, MODEL, STOCK_NAME, SYMBOL
 
 
 def initialize():
+    auth.initialize()
     signals.initialize()
     knowledge.initialize()
 
@@ -42,9 +43,9 @@ def factors(day, factor="rsi_14"):
             "history": [{"date": d.date().isoformat(), "value": rounded(v)} for d, v in history.items()]}
 
 
-def signal(day, live=False):
+def signal(day, live=False, *, allow_generation=True):
     sid, df = snapshot()
-    return signals.predict(sid, df, day, live)
+    return signals.predict(sid, df, day, live, allow_generation=allow_generation)
 
 
 def signal_view(day):

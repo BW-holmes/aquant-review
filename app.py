@@ -4,6 +4,7 @@ import httpx
 import pandas as pd
 import streamlit as st
 
+from review.auth import ROLE_NAMES, can_research
 from review.charts import candlesticks, line_chart
 from review.knowledge import FAQ
 from review.settings import API_URL
@@ -15,19 +16,84 @@ class ApiError(Exception):
     pass
 
 
-def api(path, method="GET", **kwargs):
+def api(path, method="GET", *, raw=False, **kwargs):
+    token = st.session_state.get("access_token")
+    headers = {"Authorization": f"Bearer {token}"} if token else {}
     try:
-        with httpx.Client(base_url=API_URL, timeout=90, trust_env=False) as client:
+        with httpx.Client(base_url=API_URL, headers=headers, timeout=90, trust_env=False) as client:
             res = client.request(method, path, **kwargs)
     except httpx.RequestError as exc:
         raise ApiError("连接后端超时或服务尚未启动。请使用 python run.py 启动项目。") from exc
     if not res.is_success:
+        if res.status_code == 401 and token:
+            st.session_state.clear()
+            st.session_state["auth_notice"] = "会话已结束，请重新登录。"
+            st.rerun()
         try:
             message = res.json().get("detail")
         except ValueError:
             message = None
         raise ApiError(message if isinstance(message, str) else f"请求失败（HTTP {res.status_code}）。")
-    return res.json()
+    if raw:
+        return res.content
+    return res.json() if res.content else None
+
+
+def login_page():
+    _, column, _ = st.columns([1, 1.5, 1])
+    with column:
+        st.title("A 股复盘台")
+        notice = st.session_state.pop("auth_notice", None)
+        if notice:
+            st.info(notice)
+        action = st.radio("账号操作", ["登录", "注册"], horizontal=True)
+        with st.form("credentials", clear_on_submit=True):
+            username = st.text_input("用户名", max_chars=32)
+            password = st.text_input("密码", type="password", max_chars=128)
+            if action == "注册":
+                confirm = st.text_input("确认密码", type="password", max_chars=128)
+                st.caption("密码至少 8 位。新用户以观察员身份加入，可以查看投研数据和已有问答。")
+            submit = st.form_submit_button(action, type="primary")
+        if submit:
+            fields = {"username": username, "password": password}
+            if action == "注册":
+                api("/auth/register", "POST", json={**fields, "confirm_password": confirm})
+                st.success("注册成功，请选择上方的「登录」。")
+            else:
+                session = api("/auth/login", "POST", json=fields)
+                st.session_state.clear()
+                st.session_state["access_token"] = session["access_token"]
+                st.rerun()
+
+
+def accounts_page():
+    st.title("账号管理")
+    accounts = api("/admin/users")
+    table = [{"用户名": row["username"], "当前角色": ROLE_NAMES[row["role"]]} for row in accounts]
+    st.dataframe(table, hide_index=True)
+    target = st.selectbox("选择账号", accounts, format_func=lambda user: user["username"])
+    roles = list(ROLE_NAMES)
+    with st.form(f"change_role_{target['id']}_{target['role']}"):
+        role = st.selectbox("分配角色", roles, index=roles.index(target["role"]), format_func=ROLE_NAMES.get)
+        st.caption("角色变更后，该用户已有的网页和 MCP 会话将失效。")
+        submit = st.form_submit_button("保存角色", type="primary")
+    if submit:
+        if role == target["role"]:
+            st.info("该账号已是所选角色。")
+            return
+        api(f"/admin/users/{target['id']}/role", "PATCH", json={"role": role})
+        st.session_state["role_notice"] = f"已将 {target['username']} 的角色设为{ROLE_NAMES[role]}。"
+        st.rerun()
+    if "role_notice" in st.session_state:
+        st.success(st.session_state.pop("role_notice"))
+
+
+def document_source(label, url, doc_id, filename, key, page=None):
+    if url:
+        st.link_button(label, f"{url}#page={page}" if page else url)
+    elif st.button(f"读取原件 · {label}", key=f"read_{key}"):
+        content = api(f"/documents/{doc_id}/original", raw=True)
+        st.download_button("下载原件", content, file_name=filename, key=f"download_{key}", on_click="ignore")
 
 
 def pct(value):
@@ -88,7 +154,7 @@ def signals_page(info, day):
     with st.container(border=True):
         a, b = st.columns([3, 1])
         a.subheader("五个交易日的趋势判断")
-        if b.button("现场调用模型", type="primary", disabled=not info["configured"] or None in result["values"].values()):
+        if b.button("现场调用模型", type="primary", disabled=not info["can_run_model"] or None in result["values"].values()):
             with st.spinner("正在请求百炼"):
                 st.session_state["last_signal"] = (key, api("/signal", "POST", json={"day": day, "live": True}))
         last_key, live = st.session_state.get("last_signal", (None, None))
@@ -117,7 +183,7 @@ def signals_page(info, day):
     c2.metric("API 准确率", pct(ev["model"]["accuracy"]))
     c3.metric("API Macro-F1", number(ev["model"]["macro_f1"], 3))
     c4.metric("基线准确率", pct(ev["baseline"]["accuracy"]))
-    if ev["valid"] < ev["total"] and st.button("补齐未评测日期", disabled=not info["configured"]):
+    if ev["valid"] < ev["total"] and st.button("补齐未评测日期", disabled=not info["can_run_model"]):
         pending = [r["date"] for r in ev["rows"] if r["predicted"] is None]
         bar = st.progress(0)
         for i, target in enumerate(pending, 1):
@@ -169,7 +235,9 @@ def annual_page(info, day):
     with st.form("ask_report"):
         question = st.text_area("向年报提问", value=preset, key=f"annual_question_{FAQ.index(preset)}",
                                 height=75, max_chars=1600)
-        live = st.checkbox("重新现场调用", disabled=not info["configured"])
+        live = st.checkbox("重新现场调用", disabled=not info["can_run_model"])
+        if not info["may_research"]:
+            st.caption("观察员可回放已保存的回答。新问题和现场调用由研究员或管理员执行。")
         submit = st.form_submit_button("查询年报", type="primary")
     if submit and question.strip():
         with st.spinner("正在检索来源"):
@@ -183,15 +251,16 @@ def annual_page(info, day):
             st.write(record["answer"])
             mode = {"live": "现场调用", "replay": "已保存的 API 回放", "no_documents": "该日没有已披露文档"}[record["mode"]]
             st.caption(f"{mode}　{record.get('recorded_at') or ''}")
-            for hit in record["source_list"]:
+            for index, hit in enumerate(record["source_list"]):
                 st.write(hit["chunk_text"])
-                link = hit["source_url"] or f"{API_URL}/documents/{hit['doc_id']}/original"
-                st.link_button(f"{hit['filename']} · 第 {hit['page']} 页", f"{link}#page={hit['page']}")
+                document_source(f"{hit['filename']} · 第 {hit['page']} 页", hit["source_url"], hit["doc_id"],
+                                hit["filename"], f"hit_{index}_{hit['doc_id']}", hit["page"])
     with st.expander("已披露的材料"):
         for doc in available:
-            link = doc["url"] or f"{API_URL}/documents/{doc['id']}/original"
-            st.link_button(doc["title"], link)
+            document_source(doc["title"], doc["url"], doc["id"], doc["title"], f"doc_{doc['id']}")
             st.caption(f"披露日 {doc['published']}　索引片段 {doc['chunks']}")
+    if not info["may_research"]:
+        return
     with st.expander("上传研究材料"):
         with st.form("upload_report"):
             file = st.file_uploader("PDF 或 UTF-8 TXT · 16 MB 以内", type=["pdf", "txt"])
@@ -211,10 +280,28 @@ def annual_page(info, day):
 
 
 def main():
-    info = api("/snapshot")
+    if not st.session_state.get("access_token"):
+        login_page()
+        return
+    user = api("/auth/me")
+    pages = ["行情总览", "因子分析", "模型信号", "策略回测", "年报问答"]
+    if user["role"] == "admin":
+        pages.append("账号管理")
     with st.sidebar:
         st.title("A 股复盘台")
-        page = st.radio("工作区", ["行情总览", "因子分析", "模型信号", "策略回测", "年报问答"])
+        st.caption(f"{user['username']} · {ROLE_NAMES[user['role']]}")
+        if st.button("退出登录"):
+            api("/auth/logout", "POST")
+            st.session_state.clear()
+            st.rerun()
+        page = st.radio("工作区", pages)
+    if page == "账号管理":
+        accounts_page()
+        return
+    info = api("/snapshot")
+    info["may_research"] = can_research(user)
+    info["can_run_model"] = info["may_research"] and info["configured"]
+    with st.sidebar:
         st.divider()
         st.markdown(f"**{info['name']}**　{info['symbol']}.SZ")
         default = info["eval_dates"][-1] if info["eval_dates"] else info["dates"][-1]
